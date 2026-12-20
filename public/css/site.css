@@ -89,10 +89,14 @@ body .font-light {
   0% { transform: scale(1.5); }
   25%, 100% { transform: scale(1); }
 }
+/* 2px lines at every size: twice the photo's 1px white inner border. */
 #heroViewfinder {
   stroke: #FAF8F5;
-  stroke-width: 0.75;
-  filter: drop-shadow(0 0 1px #1C1715) drop-shadow(0 0 3px rgba(28, 23, 21, 0.75));
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 0.5px #1C1715) drop-shadow(0 0 2px rgba(28, 23, 21, 0.6));
+}
+#heroViewfinder path {
+  vector-effect: non-scaling-stroke;
 }
 #heroViewfinder g {
   transform-origin: 40px 43px;
