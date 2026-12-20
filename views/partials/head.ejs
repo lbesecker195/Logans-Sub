@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- scroll-pt-20: menu jumps to a section stop below the sticky header (h-20) instead of under it. -->
+<html lang="en" class="scroll-smooth scroll-pt-20">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Tag Manager (in the shared head partial, so every page gets it).
+       gtm.js starts downloading right away (preload) but only runs once the HTML has been parsed. GA's
+       built-in 90% scroll event measures the page the moment the tag starts, and while the page is still
+       loading it is only one screen tall, so running it any earlier reported "scrolled 90%" on arrival. -->
+  <link rel="preload" href="https://www.googletagmanager.com/gtm.js?id=GTM-PRM59MXZ" as="script" />
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    document.addEventListener('DOMContentLoaded', function () {
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PRM59MXZ';
+      document.head.appendChild(gtm);
+    });
+  </script>
+  <!-- Scroll-depth and time-on-page events for GA4 (sent through gtag above) -->
+  <script src="/js/analytics.js?v=<%= assetVersion %>" defer></script>
+  <title><%= site.title %></title>
+  <meta name="description" content="<%= site.description %>" />
+  <link rel="canonical" href="<%= site.url %>/" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            champagne: '#F4EFEA',
+            espresso: '#1C1715',
+            charcoal: '#2D2623',
+            burgundy: '#721827',
+            'burgundy-dark': '#58111D',
+            crimson: '#C93B54',
+            rosegold: '#B8846F',
+            'rosegold-light': '#D6A996',
+            sand: '#E4DCD1',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="/css/site.css?v=<%= assetVersion %>" />
+
+  <!-- TrafficJunky Infinity tag (must appear only once per page; the head partial guarantees that). -->
+  <script type="text/javascript" src="https://fl-cdn2.contentabc.com/delivery/idsync/idsync.min.js" defer></script>
+  <script>
+    // The code must always be executed inside "DOMContentLoaded".
+    document.addEventListener("DOMContentLoaded", function (event) {
+      // Instantiation code that must be present on every page load.
+      if (window.idsync && typeof window.idsync.config === 'function') {
+        try {
+          window.idsync.config(38389)
+            .fp_get()
+            .sync();
+        } catch {
+        }
+      }
+    });
+  </script>
+
+  <!-- Meta Pixel Code. Kept last in <head>: for visitors without JavaScript the <noscript> <img>
+       ends the head early, so nothing that belongs in the head may come after it. -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1698479135182534');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1698479135182534&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+</head>
+<body class="selection:bg-burgundy selection:text-ivory">

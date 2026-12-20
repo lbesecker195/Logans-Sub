@@ -1,0 +1,156 @@
+:root {
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  background-color: #FAF8F5;
+  color: #1C1715;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Crisp text.
+   Dark-on-light text keeps the platform's default smoothing, which renders fuller,
+   sharper strokes than forced grayscale "antialiased" smoothing. Light-on-dark surfaces
+   keep grayscale smoothing so pale text doesn't bloat. */
+html {
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+body {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+.bg-\[\#1C1715\],
+.bg-\[\#140D0B\],
+.bg-charcoal\/80,
+.bg-\[\#721827\] {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+/* 300 is hairline-thin at body sizes; the variable font allows a slightly sturdier light. */
+body .font-light {
+  font-weight: 350;
+}
+
+/* Smooth editorial card hover */
+.editorial-card {
+  transition: transform 0.55s var(--ease-editorial), border-color 0.45s var(--ease-editorial), background-color 0.45s var(--ease-editorial);
+}
+.editorial-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Underline slide transition for navigation links */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: #721827;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease-editorial);
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Custom icon frame hover zoom */
+.box-item-visual svg {
+  transition: transform 0.75s var(--ease-editorial);
+}
+.editorial-card:hover .box-item-visual svg {
+  transform: scale(1.05);
+}
+
+/* Tab panel smooth fade & rise */
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+  animation: panelFadeIn 0.4s var(--ease-editorial);
+}
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Modal Backdrop transitions */
+.modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-editorial);
+}
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal-panel {
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.4s var(--ease-editorial);
+}
+.modal-backdrop.open .modal-panel {
+  transform: translateY(0) scale(1);
+}
+
+/* Subscribe popup: the chosen tier's row. */
+.tier-row.is-selected {
+  border-color: #721827;
+  background: #F4EFEA;
+  box-shadow: inset 0 0 0 1px #721827;
+}
+
+/* Phone accordions (under 768px): What's Inside, the tier cards and the milestones. Each .acc-item
+   shows only its .acc-toggle header until opened. Tablets and desktops always show everything. */
+.acc-chevron {
+  transition: transform 0.3s var(--ease-editorial);
+}
+.acc-item.is-open .acc-chevron {
+  transform: rotate(180deg);
+}
+@media (max-width: 767px) {
+  .acc-item:not(.is-open) .acc-body {
+    display: none !important;
+  }
+  /* Milestones: on phones every panel is an accordion item instead of a tab. An open item's title
+     and content join into one card: the title keeps its top corners and the content its bottom
+     ones, and the title's bottom border becomes the divider between them. */
+  #loyalty-milestones .tab-panel {
+    display: block;
+    animation: none;
+  }
+  #loyalty-milestones .acc-item.is-open > h3 .acc-toggle {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  #loyalty-milestones .acc-item.is-open > .acc-body > div {
+    border-top-width: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+/* Toast notification transition */
+.toast-banner {
+  transform: translateY(120%);
+  opacity: 0;
+  transition: transform 0.45s var(--ease-editorial), opacity 0.45s var(--ease-editorial);
+}
+.toast-banner.visible {
+  transform: translateY(0);
+  opacity: 1;
+}

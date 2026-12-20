@@ -1,0 +1,37 @@
+# /etc/systemd/system/logans-sub.service
+# Logans-Sub.com landing page (Express + EJS), proxied by nginx
+# (sites-available/logans-sub.com). Deploy with deploy/deploy.sh.
+[Unit]
+Description=Logans-Sub.com landing page (Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=loganssub
+Group=loganssub
+WorkingDirectory=/var/www/LogansSub/current
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4080
+# Form submissions land in /var/lib/logans-sub/leads.jsonl (owner-only).
+Environment=DATA_DIR=/var/lib/logans-sub
+StateDirectory=logans-sub
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=2
+SyslogIdentifier=logans-sub
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
