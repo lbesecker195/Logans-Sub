@@ -30,13 +30,19 @@ app.set('views', path.join(__dirname, 'views'));
 const signupEmail = 'me@LoganBesecker.com';
 const signupKeyword = 'SUB';
 
-// Direct-to-checkout links: each puts one plan in the cart and opens checkout. The number is the
-// plan's variant ID in the shop. Prices there include the one-time onboarding fee.
-const checkoutUrl = (variantId) => `https://shop.logans-sub.com/cart/${variantId}:1`;
+// The plans, in US dollars. `price` is charged at signup and again every period; ONBOARDING_FEE is
+// added to the first payment only. The prices on the page (views/index.ejs) must match these.
+const ONBOARDING_FEE = 150;
+const PLANS = {
+  annual: { name: 'Annual Devotion', price: 1200, interval: 'year', intervalCount: 1, every: 'year' },
+  monthly: { name: 'Monthly Submission', price: 200, interval: 'month', intervalCount: 1, every: 'month' },
+  quarterly: { name: 'Quarterly Couture', price: 900, interval: 'month', intervalCount: 3, every: '3 months' },
+};
+
 const checkout = {
-  annual: checkoutUrl('43579159773393'),
-  monthly: checkoutUrl('43579144962257'),
-  quarterly: checkoutUrl('43579157610705'),
+  annual: '/checkout/annual',
+  monthly: '/checkout/monthly',
+  quarterly: '/checkout/quarterly',
 };
 // Where buy buttons that don't name a plan go: both logos, the header button and the footer link.
 checkout.any = checkout.monthly;
@@ -77,6 +83,73 @@ app.get('/', (req, res) => {
   res.render('index', { year: new Date().getFullYear() });
 });
 
+// ---- Checkout (Stripe) --------------------------------------------------
+
+const STRIPE_API = process.env.STRIPE_API || 'https://api.stripe.com/v1';
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
+const usd = (n) => `$${n.toLocaleString('en-US')}`;
+
+// A subscription at the plan's price. The onboarding fee has no `recurring` part, so Stripe puts it
+// on the first invoice only. Stripe hosts the page, so no card details reach this server.
+function checkoutFields(id) {
+  const plan = PLANS[id];
+  const { url } = app.locals.site;
+  return {
+    mode: 'subscription',
+    'line_items[0][quantity]': 1,
+    'line_items[0][price_data][currency]': 'usd',
+    'line_items[0][price_data][unit_amount]': plan.price * 100,
+    'line_items[0][price_data][recurring][interval]': plan.interval,
+    'line_items[0][price_data][recurring][interval_count]': plan.intervalCount,
+    'line_items[0][price_data][product_data][name]': plan.name,
+    'line_items[1][quantity]': 1,
+    'line_items[1][price_data][currency]': 'usd',
+    'line_items[1][price_data][unit_amount]': ONBOARDING_FEE * 100,
+    'line_items[1][price_data][product_data][name]': 'Mandatory Initiation (one-time onboarding fee)',
+    'shipping_address_collection[allowed_countries][0]': 'US',
+    'custom_text[submit][message]':
+      `You pay ${usd(plan.price + ONBOARDING_FEE)} today, including the one-time ${usd(ONBOARDING_FEE)} ` +
+      `onboarding fee. Your plan then renews at ${usd(plan.price)} every ${plan.every} until you cancel.`,
+    // Tells these payments apart from other sites' in the same Stripe account.
+    'metadata[app]': 'logans-sub',
+    'metadata[plan]': id,
+    'subscription_data[metadata][app]': 'logans-sub',
+    'subscription_data[metadata][plan]': id,
+    success_url: `${url}/?checkout=success`,
+    cancel_url: `${url}/#membership-tiers`,
+  };
+}
+
+async function createCheckout(id) {
+  if (!STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set (see deploy/stripe.sh)');
+  const res = await fetch(`${STRIPE_API}/checkout/sessions`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+    body: new URLSearchParams(checkoutFields(id)),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const session = await res.json();
+  if (!res.ok || !session.url) {
+    throw new Error(`Stripe ${res.status}: ${session.error?.message || 'no checkout URL'}`);
+  }
+  return session.url;
+}
+
+// Every buy button links here. Each visit opens a new Stripe checkout and sends the buyer to it.
+app.get('/checkout/:plan', async (req, res, next) => {
+  const id = req.params.plan;
+  if (!Object.hasOwn(PLANS, id)) return next();
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+  if (req.method === 'HEAD') return res.end();
+  if (overLimit(`checkout ${req.ip}`)) return res.redirect(303, '/?checkout=busy');
+  try {
+    res.redirect(303, await createCheckout(id));
+  } catch (err) {
+    console.error(`checkout ${id} failed: ${err.message}`);
+    res.redirect(303, '/?checkout=unavailable');
+  }
+});
+
 // ---- Lead capture -------------------------------------------------------
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -94,7 +167,7 @@ function validPhone(v) {
     : null;
 }
 
-// Per-IP limit so one client can't flood the leads file.
+// Per-IP limit so one client can't flood the leads file or open endless checkouts.
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 20;
 const hits = new Map();
@@ -103,14 +176,18 @@ setInterval(() => {
   for (const [ip, h] of hits) if (h.reset < now) hits.delete(ip);
 }, RATE_WINDOW_MS).unref();
 
-function rateLimit(req, res, next) {
+function overLimit(key) {
   const now = Date.now();
-  let h = hits.get(req.ip);
+  let h = hits.get(key);
   if (!h || h.reset < now) {
     h = { count: 0, reset: now + RATE_WINDOW_MS };
-    hits.set(req.ip, h);
+    hits.set(key, h);
   }
-  if (++h.count > RATE_MAX) {
+  return ++h.count > RATE_MAX;
+}
+
+function rateLimit(req, res, next) {
+  if (overLimit(req.ip)) {
     return res.status(429).json({ ok: false, error: 'Too many submissions. Please try again later.' });
   }
   next();

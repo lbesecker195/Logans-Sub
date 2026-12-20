@@ -127,6 +127,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.modal-backdrop.open').forEach((modal) => closeModal(modal.id));
   });
 
+  // Back from checkout, or checkout could not be opened (see /checkout/:plan in server.js).
+  const checkoutMessage = {
+    success: 'Thank you! Your subscription has started.',
+    unavailable: 'Checkout is unavailable right now, and you have not been charged. Please try again soon.',
+    busy: 'Too many checkouts opened. Please wait a few minutes and try again.',
+  }[new URLSearchParams(location.search).get('checkout')];
+  if (checkoutMessage) showToast(checkoutMessage);
+
   // Initialize default milestone tab
   window.selectMilestone('quarterly');
 

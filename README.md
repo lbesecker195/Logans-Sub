@@ -14,7 +14,7 @@ views/partials/honeypot.ejs hidden anti-spam field shared by the forms
 public/css/site.css        custom styles (transitions, tabs, modals, toast)
 public/js/site.js          tabs, modals, forms, mobile menu
 index.html                 static design reference the templates were built from
-deploy/                    systemd unit, nginx vhost, deploy script
+deploy/                    systemd unit, nginx vhost, deploy script, Stripe key setup
 ```
 
 Shared values (title, tagline, signup email and keyword, checkout links) live in `app.locals.site`
@@ -22,10 +22,27 @@ in `server.js`. CSS/JS URLs carry a content hash (`?v=`) so a deploy never serve
 
 ## Checkout
 
-Every buy button goes straight to checkout at [shop.logans-sub.com](https://shop.logans-sub.com/).
-Each tier card opens its own plan. Both logos, the header's "Sub, Buy Now" button and the footer's
-"Sub, Subscribe" link open the plan set as `checkout.any` in `server.js`, currently monthly. The links
-are in `checkout`, next to it.
+Every buy button links to `/checkout/<plan>`, which opens a [Stripe](https://stripe.com/) subscription
+checkout and sends the buyer there. Cards are entered on Stripe's page and never reach this server.
+
+| Plan | First payment | Every payment after |
+| --- | --- | --- |
+| `annual` | $1,350 | $1,200 a year |
+| `monthly` | $350 | $200 a month |
+| `quarterly` | $1,050 | $900 every 3 months |
+
+The first payment is the plan's price plus the one-time $150 onboarding fee. Both are set in `PLANS`
+and `ONBOARDING_FEE` in `server.js`; keep the prices in `views/index.ejs` the same. Both logos, the
+header's "Sub, Buy Now" button and the footer's "Sub, Subscribe" link open `checkout.any`, currently
+monthly. Checkout only accepts US shipping addresses.
+
+To connect a Stripe account, run this and paste a secret key when it asks. It saves the key on the
+server, restarts the site and checks that a checkout opens. Start with a test key (`sk_test_…`), then
+run it again with the live one.
+
+```bash
+npm run stripe
+```
 
 ## Analytics
 

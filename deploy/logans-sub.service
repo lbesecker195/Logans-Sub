@@ -16,6 +16,8 @@ Environment=HOST=127.0.0.1
 Environment=PORT=4080
 # Form submissions land in /var/lib/logans-sub/leads.jsonl (owner-only).
 Environment=DATA_DIR=/var/lib/logans-sub
+# STRIPE_SECRET_KEY, written by deploy/stripe.sh. The leading "-" lets the site run without it.
+EnvironmentFile=-/etc/logans-sub.env
 StateDirectory=logans-sub
 StateDirectoryMode=0700
 ExecStart=/usr/bin/node server.js
