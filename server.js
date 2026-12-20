@@ -44,7 +44,8 @@ const checkout = {
   monthly: '/checkout/monthly',
   quarterly: '/checkout/quarterly',
 };
-// Where buy buttons that don't name a plan go: both logos, the header button and the footer link.
+// Where buy buttons that don't name a plan go: the hero photo, both logos, the header button and the
+// footer link.
 checkout.any = checkout.monthly;
 
 // Shared by every view and partial.

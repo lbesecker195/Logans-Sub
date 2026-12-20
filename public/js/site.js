@@ -63,6 +63,34 @@ function closeModal(modalId) {
   }, 350);
 }
 
+// Hero freeze-frame: plays when the photo first appears and each time the mouse moves onto it. It is
+// never restarted partway, which also keeps quick mouse movements from strobing the flash.
+function setUpFreezeFrame() {
+  const frame = document.getElementById('heroFrame');
+  if (!frame || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const photo = frame.querySelector('img');
+
+  const playFreezeFrame = () => frame.classList.add('snapping');
+  // The viewfinder is the last part to finish.
+  document.getElementById('heroViewfinder').addEventListener('animationend', () => {
+    frame.classList.remove('snapping');
+  });
+
+  // Mouse only: on a phone a tap goes straight to checkout.
+  frame.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') playFreezeFrame();
+  });
+  // On arrival, play once the photo is on screen: at once on a computer, after a short scroll on a
+  // phone, where it sits below the headline.
+  const arrival = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    arrival.disconnect();
+    playFreezeFrame();
+  }, { threshold: 0.4 });
+  if (photo.complete) arrival.observe(frame);
+  else photo.addEventListener('load', () => arrival.observe(frame), { once: true });
+}
+
 // Toast Notification Helper
 let toastTimeout;
 function showToast(message) {
@@ -136,6 +164,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'Managing your subscription is unavailable right now. Please try again soon, or email us from the link at the bottom of the page.',
   }[new URLSearchParams(location.search).get('checkout')];
   if (checkoutMessage) showToast(checkoutMessage);
+
+  setUpFreezeFrame();
 
   // Initialize default milestone tab
   window.selectMilestone('quarterly');

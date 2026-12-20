@@ -42,20 +42,35 @@
 
         <!-- Right Editorial Frame: Sub-Life Lookbook Photo -->
         <div class="lg:col-span-5">
-          <div class="relative w-full max-w-md mx-auto lg:max-w-none rounded-3xl overflow-hidden border border-sand bg-gradient-to-b from-[#F4EFEA] via-[#FAF8F5] to-[#EFE6DC] aspect-[4/5]">
-            <img src="/images/sub-life.jpg?v=<%= assetVersion %>" width="598" height="800" fetchpriority="high" decoding="async"
-                 alt="Model lounging on a sofa in a pale blue lace corset bra and strappy lace thong set"
-                 class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-4 rounded-2xl border border-[#FAF8F5]/45 pointer-events-none"></div>
+          <!-- The photo plays a camera freeze-frame on load and on mouse-over (see playFreezeFrame in site.js).
+               The link at the end covers the whole photo, so a click anywhere on it goes to checkout. -->
+          <div id="heroFrame" class="relative w-full max-w-md mx-auto lg:max-w-none rounded-3xl overflow-hidden border border-sand bg-gradient-to-b from-[#F4EFEA] via-[#FAF8F5] to-[#EFE6DC] aspect-[4/5]">
+            <div id="heroStage" class="absolute inset-0">
+              <img src="/images/sub-life.jpg?v=<%= assetVersion %>" width="598" height="800" fetchpriority="high" decoding="async"
+                   alt="Model lounging on a sofa in a pale blue lace corset bra and strappy lace thong set"
+                   class="absolute inset-0 w-full h-full object-cover" />
+              <div class="absolute inset-4 rounded-2xl border border-[#FAF8F5]/45 pointer-events-none"></div>
 
-            <!-- Floating Bottom Badge -->
-            <div class="absolute bottom-5 left-5 right-5 px-4 py-3 sm:px-5 sm:py-4 rounded-2xl bg-[#1C1715] text-[#FAF8F5] border border-charcoal flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1">
-              <div>
-                <p class="text-[10px] uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Monthly Curation &bull; Delivered Discreetly</p>
-                <p class="font-serif text-lg text-[#FAF8F5] mt-0.5">5 Curated <span class="text-[#C93B54] font-semibold">Sub-Wear</span> Pieces</p>
+              <!-- Floating Bottom Badge -->
+              <div class="absolute bottom-5 left-5 right-5 px-4 py-3 sm:px-5 sm:py-4 rounded-2xl bg-[#1C1715] text-[#FAF8F5] border border-charcoal flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Monthly Curation &bull; Delivered Discreetly</p>
+                  <p class="font-serif text-lg text-[#FAF8F5] mt-0.5">5 Curated <span class="text-[#C93B54] font-semibold">Sub-Wear</span> Pieces</p>
+                </div>
+                <span class="font-serif italic text-xl text-[#D6A996] shrink-0">From $100/mo</span>
               </div>
-              <span class="font-serif italic text-xl text-[#D6A996] shrink-0">From $100/mo</span>
+              <div id="heroFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
             </div>
+            <!-- Camera viewfinder: corner brackets, and a crosshair around a focus square -->
+            <svg id="heroViewfinder" viewBox="0 0 80 100" fill="none" aria-hidden="true" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+              <path d="M2.4 12V2.4H12 M68 2.4h9.6V12 M2.4 88v9.6H12 M68 97.6h9.6V88" />
+              <g>
+                <path d="M40 31v8 M40 47v8 M28 43h8 M44 43h8" />
+                <path d="M33 39v-3h3 M44 36h3v3 M33 47v3h3 M44 50h3v-3" />
+              </g>
+            </svg>
+            <a data-track="hero_photo" href="<%= site.checkout.any %>" rel="nofollow" aria-label="Subscribe to Logan's Sub"
+               class="absolute inset-0 rounded-3xl focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#721827]"></a>
           </div>
         </div>
 
