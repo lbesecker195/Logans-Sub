@@ -1,0 +1,71 @@
+  <!-- 1. TOP ANNOUNCEMENT BAR -->
+  <div class="bg-[#1C1715] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase py-2.5 px-4 text-center border-b border-charcoal">
+    <span>Email <span class="text-[#E0526B] font-semibold"><%= site.signup.keyword %></span> to <a data-track="top_bar_email" href="<%= site.signup.mailto %>" class="hover:text-[#E0526B] transition-colors"><%= site.signup.email %></a> to <span class="text-[#E0526B] font-semibold">BEGIN</span> AIR <span class="text-[#E0526B] font-semibold underline decoration-[#E0526B] underline-offset-4">DROPPING YOUR PANTIES</span></span>
+  </div>
+
+  <!-- 2. STICKY HEADER NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F5] border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 max-[413px]:px-3 sm:px-6 xl:px-10 h-20 flex items-center justify-between gap-2 sm:gap-4">
+      
+      <!-- Left Brand Logo: Circular Double-Ring Medallion Crest + Single-Line Logans-Sub.com -->
+      <a data-track="header_logo" href="#subscribe" aria-label="Logans-Sub.com: subscribe" class="flex items-center gap-2 sm:gap-3 group focus:outline-none shrink-0">
+        <!-- Circular Double-Ring Medallion Crest (Smaller LOGAN'S inside inner circle) -->
+        <div class="w-12 h-12 rounded-full border border-[#1C1715] p-0.5 bg-[#F4EFEA] group-hover:border-[#721827] transition-colors duration-300 flex items-center justify-center shrink-0">
+          <div class="w-full h-full rounded-full border border-[#721827]/60 flex flex-col items-center justify-center leading-none text-center px-1">
+            <span class="font-serif text-[5.5px] sm:text-[6px] font-bold tracking-[0.08em] text-[#1C1715] uppercase">LOGAN'S</span>
+            <span class="w-4 h-[1px] bg-[#B8846F] my-0.5"></span>
+            <span class="font-serif text-[9px] sm:text-[9.5px] font-bold tracking-[0.16em] text-[#721827] uppercase">SUB</span>
+          </div>
+        </div>
+        <!-- Brand Name Strictly on One Line, Tagline Beneath -->
+        <span class="flex flex-col">
+          <span class="font-serif text-lg max-[374px]:text-base sm:text-xl lg:text-2xl leading-tight tracking-tight text-[#1C1715] whitespace-nowrap">
+            <span class="text-[#721827] font-semibold">Logans-Sub</span>.com
+          </span>
+          <!-- Tagline: letters justified edge-to-edge under the brand name. w-0 + min-w-full lets the
+               brand name alone set the width, which the tagline then fills. -->
+          <span class="w-0 min-w-full mt-0.5 text-[9px] sm:text-[10px] leading-none uppercase text-[#2D2623]/70 font-medium">
+            <span class="sr-only"><%= site.tagline %></span>
+            <span aria-hidden="true" class="flex justify-between"><% for (const ch of site.tagline) { %><span><%= ch === ' ' ? ' ' : ch %></span><% } %></span>
+          </span>
+        </span>
+      </a>
+
+      <!-- Center Menu Links -->
+      <nav class="hidden lg:flex items-center gap-5 xl:gap-8 text-xs uppercase tracking-[0.12em] xl:tracking-[0.16em] font-medium text-[#1C1715] whitespace-nowrap">
+        <a data-track="nav_your_box" href="#the-box" class="nav-link hover:text-[#721827] transition-colors">Your Box</a>
+        <a data-track="nav_tiers" href="#membership-tiers" class="nav-link hover:text-[#721827] transition-colors">Tiers of <span class="text-[#721827] font-semibold">Sub</span>mission</a>
+        <a data-track="nav_rites" href="#loyalty-milestones" class="nav-link hover:text-[#721827] transition-colors">Rites of Devotion</a>
+        <a data-track="nav_sub_a_friend" href="#sub-a-friend" class="nav-link hover:text-[#721827] transition-colors"><span class="text-[#721827] font-semibold">Sub</span> a Friend</a>
+      </nav>
+
+      <!-- Right CTA Button & Mobile Menu Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- On screens under 414px the label stacks onto two lines ("Sub," over "Buy Now") so the logo,
+             this button and the menu toggle still fit across the header. -->
+        <a data-track="header_buy_now" href="#subscribe" aria-label="Sub, Buy Now" class="max-[359px]:hidden inline-flex max-[413px]:flex-col items-center justify-center text-center leading-none whitespace-nowrap rounded-full bg-[#1C1715] hover:bg-[#721827] text-[#FAF8F5] px-4 sm:px-5 py-3 text-xs uppercase tracking-[0.12em] sm:tracking-[0.18em] font-medium transition-colors duration-300">
+          <span>Sub,</span><span class="ml-[0.4em] max-[413px]:ml-0 max-[413px]:mt-1">Buy Now</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <a data-track="menu_button" href="#mobile-menu" id="mobileMenuBtn" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-sand text-[#1C1715] hover:border-[#1C1715] transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 7.5h16.5M3.75 12h16.5m-16.5 4.5h16.5" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer (Includes Lookbook & Slide into my DMs) -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-[#FAF8F5] border-b border-sand px-6 py-5 space-y-3">
+      <p class="font-serif italic text-sm text-[#1C1715] pb-2 border-b border-sand/60">“Dress like you’re <span class="text-[#721827] font-semibold whitespace-nowrap">Logan’s Sub</span>.”</p>
+      <div class="flex flex-col space-y-2.5 text-xs uppercase tracking-[0.18em] font-medium">
+        <a data-track="menu_your_box" href="#the-box" class="mobile-nav-link py-1.5 text-[#1C1715] hover:text-[#721827]">Your Box</a>
+        <a data-track="menu_tiers" href="#membership-tiers" class="mobile-nav-link py-1.5 text-[#1C1715] hover:text-[#721827]">Tiers of <span class="text-[#721827] font-semibold">Sub</span>mission</a>
+        <a data-track="menu_lookbook" href="#lookbook-portal" onclick="openLookbookModal(); return false;" class="mobile-nav-link py-1.5 text-[#1C1715] hover:text-[#721827]">Lookbook</a>
+        <a data-track="menu_rites" href="#loyalty-milestones" class="mobile-nav-link py-1.5 text-[#1C1715] hover:text-[#721827]">Rites of Devotion</a>
+        <a data-track="menu_sub_a_friend" href="#sub-a-friend" class="mobile-nav-link py-1.5 text-[#1C1715] hover:text-[#721827]"><span class="text-[#721827] font-semibold">Sub</span> a Friend</a>
+        <a data-track="menu_dms" href="#sms-command-line" class="mobile-nav-link py-1.5 text-[#1C1715] hover:text-[#721827]">Slide into my DMs</a>
+      </div>
+    </div>
+  </header>

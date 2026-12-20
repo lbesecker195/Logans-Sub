@@ -1,0 +1,47 @@
+# /etc/nginx/sites-available/logans-sub.com
+# Logans-Sub.com -> Express (EJS) landing page on 127.0.0.1:4080 (logans-sub.service).
+# App lives in /var/www/LogansSub/current; ship changes with deploy/deploy.sh
+# from the Logans-Sub project.
+#
+# certbot adds the :443 block. Per 000-tls-guard, this file must always keep
+# BOTH a :80 and a :443 server block once a cert exists.
+# Only the apex is served: www.logans-sub.com had no DNS record on 2026-11-24.
+
+server {
+    server_name logans-sub.com;
+
+    # Lookbook photo uploads are capped at 15 MB by the app; leave headroom for the form fields.
+    client_max_body_size 16m;
+
+    location / {
+        proxy_pass http://127.0.0.1:4080;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/logans-sub.com/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/logans-sub.com/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+
+
+server {
+    if ($host = logans-sub.com) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+    server_name logans-sub.com;
+    return 404; # managed by Certbot
+
+
+}

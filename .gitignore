@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+
+# Form submissions and lookbook photos copied from the server (npm run photos).
+data/
+
+# Separate projects with their own repositories.
+Subsidiaries/

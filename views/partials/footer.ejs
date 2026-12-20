@@ -1,0 +1,81 @@
+  <!-- 8. FOOTER (3-Column Dark Espresso Layout) -->
+  <footer class="bg-[#140D0B] text-[#FAF8F5] border-t border-charcoal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-[#FAF8F5]/10">
+        
+        <!-- Column 1: Circular Double-Ring LOGAN'S / SUB Medallion Crest + Single-Line Brand Name + Tagline + Instagram Badge -->
+        <div class="md:col-span-5 space-y-5">
+          <a data-track="footer_logo" href="#subscribe" aria-label="Logans-Sub.com: subscribe" class="inline-flex items-center gap-3.5 group focus:outline-none">
+            <div class="w-12 h-12 rounded-full border border-[#FAF8F5]/30 p-0.5 bg-[#1C1715] group-hover:border-[#C93B54] transition-colors duration-300 flex items-center justify-center shrink-0">
+              <div class="w-full h-full rounded-full border border-[#C93B54]/60 flex flex-col items-center justify-center leading-none text-center px-1">
+                <span class="font-serif text-[6px] font-bold tracking-[0.08em] text-[#FAF8F5] uppercase">LOGAN'S</span>
+                <span class="w-4 h-[1px] bg-[#B8846F] my-0.5"></span>
+                <span class="font-serif text-[9.5px] font-bold tracking-[0.16em] text-[#C93B54] uppercase">SUB</span>
+              </div>
+            </div>
+            <span class="font-serif text-2xl tracking-tight text-[#FAF8F5] whitespace-nowrap">
+              <span class="text-[#C93B54] font-semibold">Logans-Sub</span>.com
+            </span>
+          </a>
+
+          <p class="font-serif text-base text-[#FAF8F5]/80 leading-relaxed max-w-sm">
+            &ldquo;Dress like you&rsquo;re <span class="text-[#C93B54] font-semibold whitespace-nowrap">Logan&rsquo;s Sub</span>.&rdquo;
+          </p>
+
+          <div class="inline-flex items-center gap-2.5 rounded-full bg-[#1C1715] border border-[#FAF8F5]/15 px-4 py-2 text-xs tracking-[0.16em]">
+            <span class="text-[#D6A996] font-semibold">@LogansSub</span>
+            <span class="text-[#FAF8F5]/40">&bull;</span>
+            <span class="text-[#FAF8F5]/80">#LogansSub</span>
+          </div>
+        </div>
+
+        <!-- Column 2: Navigation -->
+        <div class="md:col-span-3 space-y-4">
+          <h3 class="text-xs uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Navigation</h3>
+          <ul class="space-y-3 text-sm text-[#FAF8F5]/80 font-light">
+            <li>
+              <a data-track="footer_subscribe" href="#subscribe" class="hover:text-[#FAF8F5] transition-colors"><span class="text-[#C93B54] font-semibold">Sub</span>, <span class="text-[#C93B54] font-semibold">Sub</span>scribe</a>
+            </li>
+            <li>
+              <a data-track="footer_your_box"href="#the-box" class="hover:text-[#FAF8F5] transition-colors">Your Box</a>
+            </li>
+            <li>
+              <a data-track="footer_tiers" href="#membership-tiers" class="hover:text-[#FAF8F5] transition-colors">Tiers of <span class="text-[#C93B54] font-semibold">Sub</span>mission</a>
+            </li>
+            <li>
+              <a data-track="footer_lookbook" href="#lookbook-portal" onclick="openLookbookModal(); return false;" class="hover:text-[#FAF8F5] transition-colors cursor-pointer">Lookbook Portal</a>
+            </li>
+            <li>
+              <a data-track="footer_rites" href="#loyalty-milestones" class="hover:text-[#FAF8F5] transition-colors">Rites of Devotion</a>
+            </li>
+            <li>
+              <a data-track="footer_sub_a_friend" href="#sub-a-friend" class="hover:text-[#FAF8F5] transition-colors"><span class="text-[#C93B54] font-semibold">Sub</span> a Friend</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Concierge & Legal -->
+        <div class="md:col-span-4 space-y-4">
+          <h3 class="text-xs uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Concierge &amp; Legal</h3>
+          <ul class="space-y-3 text-sm text-[#FAF8F5]/80 font-light">
+            <li>
+              <a data-track="footer_email" href="<%= site.signup.mailto %>" class="hover:text-[#FAF8F5] transition-colors"><span class="text-[#C93B54] font-semibold"><%= site.signup.keyword %></span> to <%= site.signup.email %></a>
+            </li>
+            <li>
+              <a data-track="footer_lookbook_rules" href="#lookbook-portal" onclick="openLookbookModal(); return false;" class="hover:text-[#FAF8F5] transition-colors cursor-pointer">Lookbook Submission Guidelines</a>
+            </li>
+          </ul>
+          <p class="text-[11px] text-[#FAF8F5]/55 leading-relaxed pt-2">
+            Customers required to be 18+ and pictures are to be reusable royalty free by Logan and Associated Partners.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-[#FAF8F5]/60">
+        <p>&copy; <%= year %> <span class="text-[#C93B54] font-semibold">Logans-Sub</span>.com. All rights reserved. Must be 18+ to subscribe.</p>
+        <p class="text-[#FAF8F5]/70 tracking-wide">Discreet Unbranded Packaging &bull; Worldwide Panty Delivery</p>
+      </div>
+    </div>
+  </footer>
