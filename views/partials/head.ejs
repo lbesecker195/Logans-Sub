@@ -20,8 +20,14 @@
       document.head.appendChild(gtm);
     });
   </script>
-  <!-- Scroll-depth and time-on-page events for GA4 (sent through gtag above) -->
+  <!-- Click events for GA4 and SeriouslySimpleAnalytics, plus scroll-depth and time-on-page for GA4 -->
   <script src="/js/analytics.js?v=<%= assetVersion %>" defer></script>
+  <% if (site.ssaAccount) { %>
+  <!-- SeriouslySimpleAnalytics: pageviews, engaged time and scroll depth.
+       data-forms="false" must stay: otherwise it records what visitors type, including friends' emails
+       and phone numbers. Its own click capture is off because analytics.js sends it each click by name. -->
+  <script src="https://seriouslysimpleanalytics.com/wa.js" data-site="<%= site.ssaAccount %>" data-forms="false" data-clicks="false" data-outbound="false" defer></script>
+  <% } %>
   <title><%= site.title %></title>
   <meta name="description" content="<%= site.description %>" />
   <link rel="canonical" href="<%= site.url %>/" />

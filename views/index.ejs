@@ -42,20 +42,35 @@
 
         <!-- Right Editorial Frame: Sub-Life Lookbook Photo -->
         <div class="lg:col-span-5">
-          <div class="relative w-full max-w-md mx-auto lg:max-w-none rounded-3xl overflow-hidden border border-sand bg-gradient-to-b from-[#F4EFEA] via-[#FAF8F5] to-[#EFE6DC] aspect-[4/5]">
-            <img src="/images/sub-life.jpg?v=<%= assetVersion %>" width="598" height="800" fetchpriority="high" decoding="async"
-                 alt="Model lounging on a sofa in a pale blue lace corset bra and strappy lace thong set"
-                 class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-4 rounded-2xl border border-[#FAF8F5]/45 pointer-events-none"></div>
+          <!-- The photo plays a camera freeze-frame on load and on mouse-over (see playFreezeFrame in site.js).
+               The link at the end covers the whole photo, so a click anywhere on it goes to checkout. -->
+          <div id="heroFrame" class="relative w-full max-w-md mx-auto lg:max-w-none rounded-3xl overflow-hidden border border-sand bg-gradient-to-b from-[#F4EFEA] via-[#FAF8F5] to-[#EFE6DC] aspect-[4/5]">
+            <div id="heroStage" class="absolute inset-0">
+              <img src="/images/sub-life.jpg?v=<%= assetVersion %>" width="598" height="800" fetchpriority="high" decoding="async"
+                   alt="Model lounging on a sofa in a pale blue lace corset bra and strappy lace thong set"
+                   class="absolute inset-0 w-full h-full object-cover" />
+              <div class="absolute inset-4 rounded-2xl border border-[#FAF8F5]/45 pointer-events-none"></div>
 
-            <!-- Floating Bottom Badge -->
-            <div class="absolute bottom-5 left-5 right-5 px-4 py-3 sm:px-5 sm:py-4 rounded-2xl bg-[#1C1715] text-[#FAF8F5] border border-charcoal flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1">
-              <div>
-                <p class="text-[10px] uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Monthly Curation &bull; Delivered Discreetly</p>
-                <p class="font-serif text-lg text-[#FAF8F5] mt-0.5">5 Curated <span class="text-[#C93B54] font-semibold">Sub-Wear</span> Pieces</p>
+              <!-- Floating Bottom Badge -->
+              <div class="absolute bottom-5 left-5 right-5 px-4 py-3 sm:px-5 sm:py-4 rounded-2xl bg-[#1C1715] text-[#FAF8F5] border border-charcoal flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Monthly Curation &bull; Delivered Discreetly</p>
+                  <p class="font-serif text-lg text-[#FAF8F5] mt-0.5">5 Curated <span class="text-[#C93B54] font-semibold">Sub-Wear</span> Pieces</p>
+                </div>
+                <span class="font-serif italic text-xl text-[#D6A996] shrink-0">From $100/mo</span>
               </div>
-              <span class="font-serif italic text-xl text-[#D6A996] shrink-0">From $100/mo</span>
+              <div id="heroFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
             </div>
+            <!-- Camera viewfinder: corner brackets, and a crosshair around a focus square -->
+            <svg id="heroViewfinder" viewBox="0 0 80 100" fill="none" aria-hidden="true" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+              <path d="M2.4 12V2.4H12 M68 2.4h9.6V12 M2.4 88v9.6H12 M68 97.6h9.6V88" />
+              <g>
+                <path d="M40 31v8 M40 47v8 M28 43h8 M44 43h8" />
+                <path d="M33 39v-3h3 M44 36h3v3 M33 47v3h3 M44 50h3v-3" />
+              </g>
+            </svg>
+            <a data-track="hero_photo" href="<%= site.checkout.any %>" rel="nofollow" aria-label="Subscribe to Logan's Sub"
+               class="absolute inset-0 rounded-3xl focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#721827]"></a>
           </div>
         </div>
 
@@ -358,8 +373,8 @@
       </div>
 
       <!-- 3 Tier Cards in a Clean 3-Column Grid. Each card's button stretches (::after, inset-0)
-           over the whole card on tablets and desktops, so a click anywhere on the card opens the mail-in
-           instructions for that tier. On phones each card is an accordion item that shows only its title and
+           over the whole card on tablets and desktops, so a click anywhere on the card goes to checkout
+           for that tier. On phones each card is an accordion item that shows only its title and
            badge (e.g. Annual Devotion / Best Value); tapping it shows the price, features and button. -->
       <div class="grid grid-cols-1 md:grid-cols-[repeat(3,minmax(0,330px))] justify-center justify-items-center gap-4 md:gap-7 items-stretch">
         
@@ -408,7 +423,7 @@
             </div>
           </div>
 
-          <a data-track="tier_annual" href="#subscribe" data-tier="annual" class="acc-body md:after:absolute md:after:inset-0 md:after:rounded-3xl mt-6 md:mt-8 w-full inline-flex items-center justify-center text-center rounded-full border border-[#D6A996] bg-[#D6A996] text-[#1C1715] hover:bg-[#721827] hover:border-[#721827] hover:text-white py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300">
+          <a data-track="tier_annual" href="<%= site.checkout.annual %>" rel="nofollow" class="acc-body md:after:absolute md:after:inset-0 md:after:rounded-3xl mt-6 md:mt-8 w-full inline-flex items-center justify-center text-center rounded-full border border-[#D6A996] bg-[#D6A996] text-[#1C1715] hover:bg-[#721827] hover:border-[#721827] hover:text-white py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300">
             Select Annual Plan
           </a>
         </div>
@@ -454,7 +469,7 @@
             </div>
           </div>
 
-          <a data-track="tier_monthly" href="#subscribe" data-tier="monthly" class="acc-body md:after:absolute md:after:inset-0 md:after:rounded-3xl mt-6 md:mt-8 w-full inline-flex items-center justify-center text-center rounded-full border border-[#1C1715] bg-transparent hover:bg-[#721827] hover:border-[#721827] text-[#1C1715] hover:text-white py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300">
+          <a data-track="tier_monthly" href="<%= site.checkout.monthly %>" rel="nofollow" class="acc-body md:after:absolute md:after:inset-0 md:after:rounded-3xl mt-6 md:mt-8 w-full inline-flex items-center justify-center text-center rounded-full border border-[#1C1715] bg-transparent hover:bg-[#721827] hover:border-[#721827] text-[#1C1715] hover:text-white py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300">
             Select Monthly Plan
           </a>
         </div>
@@ -500,7 +515,7 @@
             </div>
           </div>
 
-          <a data-track="tier_quarterly" href="#subscribe" data-tier="quarterly" class="acc-body md:after:absolute md:after:inset-0 md:after:rounded-3xl mt-6 md:mt-8 w-full inline-flex items-center justify-center text-center rounded-full border border-[#1C1715] bg-transparent hover:bg-[#721827] hover:border-[#721827] text-[#1C1715] hover:text-white py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300">
+          <a data-track="tier_quarterly" href="<%= site.checkout.quarterly %>" rel="nofollow" class="acc-body md:after:absolute md:after:inset-0 md:after:rounded-3xl mt-6 md:mt-8 w-full inline-flex items-center justify-center text-center rounded-full border border-[#1C1715] bg-transparent hover:bg-[#721827] hover:border-[#721827] text-[#1C1715] hover:text-white py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300">
             Select Quarterly Plan
           </a>
         </div>
@@ -827,110 +842,6 @@
           Submit Photo &amp; Unlock Catalog
         </a>
       </form>
-    </div>
-  </div>
-
-  <!-- Mail-in Subscription Modal. Opened by every href="#subscribe" link (the logos, the header's
-       "Sub, Buy Now" button, the footer's "Sub, Subscribe" link and the tier cards). A tier card's
-       data-tier highlights that tier's row (see openSubscribeModal in site.js). -->
-  <div data-track="subscribe_backdrop" id="subscribeModal" role="dialog" aria-modal="true" aria-labelledby="subscribeTitle" aria-hidden="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#1C1715]/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-panel w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-[#FAF8F5] border border-sand p-7 sm:p-9 text-[#1C1715] relative">
-      <a data-track="subscribe_close" href="#close" onclick="closeModal('subscribeModal'); return false;" aria-label="Close subscription instructions" class="absolute top-6 right-6 w-9 h-9 rounded-full border border-sand inline-flex items-center justify-center text-charcoal hover:border-[#1C1715] transition-colors">
-        &#10005;
-      </a>
-
-      <span class="text-[11px] uppercase tracking-[0.22em] text-[#721827] font-semibold">Mail-In Membership</span>
-      <h3 id="subscribeTitle" class="font-serif text-3xl text-[#1C1715] mt-1 pr-10">Begin Your <span class="text-[#721827] font-semibold">Sub</span>scription</h3>
-      <p class="text-xs text-charcoal/75 mt-1 pb-5 border-b border-sand">
-        <span class="text-[#721827] font-semibold">Sub</span>scriptions begin by mail. Choose your tier and how long you're paying for, then send cash or a check for the total to the address below.
-      </p>
-
-      <!-- Tier + length pickers; updateSubscribeTotal() in site.js works out the total due. -->
-      <fieldset class="mt-5">
-        <legend class="text-[11px] uppercase tracking-[0.18em] text-charcoal/70 font-semibold mb-2">Choose your tier</legend>
-        <div class="space-y-2">
-          <label data-tier-row="annual" class="tier-row flex items-center gap-3 rounded-xl border border-sand px-4 py-3 cursor-pointer">
-            <input data-track="subscribe_tier_annual" type="radio" name="subscribeTier" value="annual" class="shrink-0 accent-[#721827]" />
-            <span class="flex-1 text-xs uppercase tracking-[0.16em] font-medium">Annual Devotion</span>
-            <span class="text-xs text-charcoal/70 whitespace-nowrap"><span class="font-serif text-lg text-[#1C1715]">$1,200</span> / year</span>
-          </label>
-          <label data-tier-row="monthly" class="tier-row flex items-center gap-3 rounded-xl border border-sand px-4 py-3 cursor-pointer">
-            <input data-track="subscribe_tier_monthly" type="radio" name="subscribeTier" value="monthly" class="shrink-0 accent-[#721827]" />
-            <span class="flex-1 text-xs uppercase tracking-[0.16em] font-medium">Monthly <span class="text-[#721827] font-semibold">Sub</span>mission</span>
-            <span class="text-xs text-charcoal/70 whitespace-nowrap"><span class="font-serif text-lg text-[#1C1715]">$200</span> / month</span>
-          </label>
-          <label data-tier-row="quarterly" class="tier-row flex items-center gap-3 rounded-xl border border-sand px-4 py-3 cursor-pointer">
-            <input data-track="subscribe_tier_quarterly" type="radio" name="subscribeTier" value="quarterly" class="shrink-0 accent-[#721827]" />
-            <span class="flex-1 text-xs uppercase tracking-[0.16em] font-medium">Quarterly Couture</span>
-            <span class="text-xs text-charcoal/70 whitespace-nowrap"><span class="font-serif text-lg text-[#1C1715]">$900</span> / 3 months</span>
-          </label>
-        </div>
-      </fieldset>
-
-      <div class="mt-4 flex items-center justify-between gap-3">
-        <label for="subscribeQty" class="text-[11px] uppercase tracking-[0.18em] text-charcoal/70 font-semibold">Paying for</label>
-        <select data-track="subscribe_length" id="subscribeQty" disabled class="min-w-0 flex-1 max-w-[14rem] rounded-xl bg-[#F4EFEA] border border-sand px-3.5 py-2.5 text-sm text-[#1C1715] focus:outline-none focus:border-[#721827] disabled:opacity-50">
-          <option>Choose a tier first</option>
-        </select>
-      </div>
-
-      <!-- Total due = tier price × length + the one-time Mandatory Initiation fee (the banner above the
-           tier cards). Shaped like a credit card: ISO/IEC 7810 ID-1, 85.60 × 53.98 mm (about 1.586:1). -->
-      <div class="mt-4 aspect-[85.6/53.98] flex flex-col justify-between rounded-2xl bg-[#1C1715] text-[#FAF8F5] px-5 py-4" aria-live="polite">
-        <dl class="space-y-1.5 text-xs text-[#FAF8F5]/75 pb-3 border-b border-[#FAF8F5]/15">
-          <div class="flex justify-between gap-3">
-            <dt id="subscribeSummary">Choose a tier above</dt>
-            <dd id="subscribeSubtotal" class="whitespace-nowrap">—</dd>
-          </div>
-          <div class="flex justify-between gap-3">
-            <dt>
-              Mandatory Initiation
-              <!-- Same paddle icon as the Mandatory Initiation banner above the tier cards, scaled down. -->
-              <span class="inline-flex items-center justify-center align-middle w-5 h-5 mx-0.5 rounded-full bg-[#FAF8F5] border border-[#721827]/35" title="Initiation Paddle">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M5.5 30.5C4.2 31.8 2.8 31.2 3.4 29.8L6.2 27" stroke="#B8846F" stroke-width="1.3" stroke-linecap="round" />
-                  <path d="M6.2 29.8L13.5 22.5" stroke="#721827" stroke-width="2.6" stroke-linecap="round" />
-                  <path d="M12.5 18.8L22.5 8.8C23.4 7.9 24.9 7.9 25.8 8.8L29.2 12.2C30.1 13.1 30.1 14.6 29.2 15.5L19.2 25.5C18.3 26.4 16.8 26.4 15.9 25.5L12.5 22.1C11.6 21.2 11.6 19.7 12.5 18.8Z" fill="#FAF8F5" stroke="#721827" stroke-width="1.75" stroke-linejoin="round" />
-                  <path d="M14.8 19.5L23.2 11.1L26.9 14.8L18.5 23.2L14.8 19.5Z" stroke="#B8846F" stroke-width="0.9" stroke-linejoin="round" />
-                  <circle cx="19.3" cy="18.7" r="1.15" fill="#721827" />
-                  <circle cx="22.8" cy="15.2" r="1.15" fill="#721827" />
-                </svg>
-              </span>
-              <span class="text-[#FAF8F5]/55">(one-time onboarding fee)</span>
-            </dt>
-            <dd class="whitespace-nowrap">$150</dd>
-          </div>
-        </dl>
-        <div class="flex items-baseline justify-between gap-3">
-          <span class="text-[11px] uppercase tracking-[0.22em] text-[#D6A996] font-semibold">Total due</span>
-          <span id="subscribeTotal" class="font-serif text-3xl">—</span>
-        </div>
-      </div>
-
-      <ol class="mt-6 space-y-4 text-sm text-charcoal/85">
-        <li class="flex gap-3">
-          <span class="shrink-0 w-6 h-6 rounded-full bg-[#1C1715] text-[#FAF8F5] text-[11px] font-semibold inline-flex items-center justify-center">1</span>
-          <span class="pt-0.5">Make checks payable to <strong class="font-semibold text-[#1C1715]">Logan Besecker</strong>.</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="shrink-0 w-6 h-6 rounded-full bg-[#1C1715] text-[#FAF8F5] text-[11px] font-semibold inline-flex items-center justify-center">2</span>
-          <div class="pt-0.5 flex-1">
-            Mail your cash or check for the total due to:
-            <address class="not-italic mt-2 rounded-xl bg-[#F4EFEA] border border-sand px-4 py-3 text-[#1C1715] font-medium leading-relaxed">
-              Logan Besecker<br />
-              Logans-Sub.com<br />
-              41 Layman Ct.<br />
-              Walnut Creek, CA 94596
-            </address>
-          </div>
-        </li>
-        <li class="flex gap-3">
-          <span class="shrink-0 w-6 h-6 rounded-full bg-[#1C1715] text-[#FAF8F5] text-[11px] font-semibold inline-flex items-center justify-center">3</span>
-          <span class="pt-0.5">Include a note with your name, email, shipping address and <span id="subscribeNoteTier">the tier you chose</span>.</span>
-        </li>
-      </ol>
-
-      <p class="text-[11px] text-charcoal/60 mt-6 pt-4 border-t border-sand">18+ members only.</p>
     </div>
   </div>
 

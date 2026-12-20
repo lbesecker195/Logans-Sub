@@ -14,17 +14,47 @@ views/partials/honeypot.ejs hidden anti-spam field shared by the forms
 public/css/site.css        custom styles (transitions, tabs, modals, toast)
 public/js/site.js          tabs, modals, forms, mobile menu
 index.html                 static design reference the templates were built from
-deploy/                    systemd unit, nginx vhost, deploy script
+deploy/                    systemd unit, nginx vhost, deploy script, Stripe key setup
 ```
 
-Shared values (title, tagline, signup email and keyword) live in `app.locals.site`
+Shared values (title, tagline, signup email and keyword, checkout links) live in `app.locals.site`
 in `server.js`. CSS/JS URLs carry a content hash (`?v=`) so a deploy never serves stale assets.
 
-## Form submissions
+## Checkout
 
-Subscriptions are paid by mail (cash or check). The tier cards, both logos, the header's
-"Sub, Buy Now" button and the footer's "Sub, Subscribe" link all open the mail-in instructions
-popup (`#subscribeModal`); nothing about a subscription is sent to this server.
+Every buy button links to `/checkout/<plan>`, which opens a [Stripe](https://stripe.com/) subscription
+checkout and sends the buyer there. Cards are entered on Stripe's page and never reach this server.
+
+| Plan | First payment | Every payment after |
+| --- | --- | --- |
+| `annual` | $1,350 | $1,200 a year |
+| `monthly` | $350 | $200 a month |
+| `quarterly` | $1,050 | $900 every 3 months |
+
+The first payment is the plan's price plus the one-time $150 onboarding fee. Both are set in `PLANS`
+and `ONBOARDING_FEE` in `server.js`; keep the prices in `views/index.ejs` the same. The hero photo,
+both logos, the header's "Sub, Buy Now" button and the footer's "Sub, Subscribe" link open
+`checkout.any`, currently the annual plan. Checkout accepts shipping addresses in every country Stripe supports.
+
+Members cancel at `/manage`, linked in the footer. It opens Stripe's customer portal, where they sign
+in with a link emailed to them. Cancelling stops the next renewal, and the paid period runs to its end.
+
+To connect a Stripe account, run this and paste a secret key when it asks. It saves the key on the
+server, restarts the site, turns on the customer portal and checks that it and a checkout both open.
+Start with a test key (`sk_test_…`), then run it again with the live one.
+
+```bash
+npm run stripe
+```
+
+## Analytics
+
+Every click is sent to Google Analytics 4 and [SeriouslySimpleAnalytics](https://seriouslysimpleanalytics.com/)
+under the same name, such as `click_tier_annual`. Names come from each element's `data-track`.
+SeriouslySimpleAnalytics only runs on the live site; set `SSA_ACCOUNT` to try it locally. What visitors
+type into the forms is sent to neither.
+
+## Form submissions
 
 | Form | Endpoint | Collects |
 | --- | --- | --- |

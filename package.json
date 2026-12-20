@@ -9,6 +9,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "deploy": "./deploy/deploy.sh",
+    "stripe": "./deploy/stripe.sh",
     "leads": "ssh actuallyHostThemAll cat /var/lib/logans-sub/leads.jsonl",
     "photos": "mkdir -p data/lookbook && rsync -a actuallyHostThemAll:/var/lib/logans-sub/lookbook/ data/lookbook/"
   },
