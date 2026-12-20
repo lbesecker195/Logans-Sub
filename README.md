@@ -17,14 +17,24 @@ index.html                 static design reference the templates were built from
 deploy/                    systemd unit, nginx vhost, deploy script
 ```
 
-Shared values (title, tagline, signup email and keyword) live in `app.locals.site`
+Shared values (title, tagline, signup email and keyword, checkout links) live in `app.locals.site`
 in `server.js`. CSS/JS URLs carry a content hash (`?v=`) so a deploy never serves stale assets.
 
-## Form submissions
+## Checkout
 
-Subscriptions are paid by mail (cash or check). The tier cards, both logos, the header's
-"Sub, Buy Now" button and the footer's "Sub, Subscribe" link all open the mail-in instructions
-popup (`#subscribeModal`); nothing about a subscription is sent to this server.
+Every buy button goes straight to checkout at [shop.logans-sub.com](https://shop.logans-sub.com/).
+Each tier card opens its own plan. Both logos, the header's "Sub, Buy Now" button and the footer's
+"Sub, Subscribe" link open the plan set as `checkout.any` in `server.js`, currently monthly. The links
+are in `checkout`, next to it.
+
+## Analytics
+
+Every click is sent to Google Analytics 4 and [SeriouslySimpleAnalytics](https://seriouslysimpleanalytics.com/)
+under the same name, such as `click_tier_annual`. Names come from each element's `data-track`. Set
+`ssaAccount` in `server.js` to turn SeriouslySimpleAnalytics on. What visitors type into the forms is
+sent to neither.
+
+## Form submissions
 
 | Form | Endpoint | Collects |
 | --- | --- | --- |

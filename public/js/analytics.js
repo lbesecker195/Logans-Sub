@@ -1,5 +1,6 @@
-// Scroll-depth, dwell-time and click events for Google Analytics 4.
-// Sent through the Google tag (GTM-PRM59MXZ → G-BFQPRFB23X) via the gtag() helper defined in the head.
+// Click events for Google Analytics 4 and SeriouslySimpleAnalytics, under the same name in both, plus
+// scroll-depth and dwell-time events for GA4. (SeriouslySimpleAnalytics measures those two itself.)
+// GA4 events go through the Google tag (GTM-PRM59MXZ → G-BFQPRFB23X) via gtag(), defined in the head.
 //
 //   scroll_depth   { percent_scrolled: 10, 20, … 100 }
 //   time_on_page   { seconds_on_page: 1, 2, … 60, then 65, 70, … 3660 }
@@ -81,8 +82,26 @@
   // GA4 event names are at most 40 characters: letters, digits and underscores.
   function sendClick(name, params) {
     const eventName = ('click_' + name).slice(0, 40).replace(/_+$/, '');
-    window.gtag('event', eventName, { element_name: clean(name), ...params });
+    const details = { element_name: clean(name), ...params };
+    window.gtag('event', eventName, details);
+    ssaQueue.push([eventName, details]);
+    sendQueuedToSsa();
   }
+
+  // SeriouslySimpleAnalytics' script may still be loading, so clicks wait here until it is ready.
+  // flush() sends them at once: a checkout click is about to leave the page.
+  const ssaQueue = [];
+  function sendQueuedToSsa() {
+    const ssa = window.__webAnalytics;
+    if (!ssa || !ssaQueue.length) return;
+    try {
+      while (ssaQueue.length) ssa.track(...ssaQueue.shift());
+      ssa.flush();
+    } catch (_) {
+      // Analytics must never break the page.
+    }
+  }
+  window.addEventListener('load', sendQueuedToSsa);
 
   // Capture phase, so handlers that stop the click from bubbling don't hide it.
   document.addEventListener('click', (event) => {

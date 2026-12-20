@@ -51,76 +51,6 @@ function openLookbookModal() {
   openModal('lookbookModal');
 }
 
-// Mail-in subscription popup: the visitor picks a tier and how long to pay for, and the total due
-// (tier price × length + the one-time Mandatory Initiation fee) is worked out here. Prices match
-// the tier cards and the initiation banner on the page.
-const ONBOARDING_FEE = 150;
-const SUBSCRIBE_TIERS = {
-  annual: { name: 'Annual Devotion', price: 1200, max: 3 },
-  monthly: { name: 'Monthly Submission', price: 200, max: 12 },
-  quarterly: { name: 'Quarterly Couture', price: 900, max: 4 },
-};
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const PERIOD_LABEL = {
-  annual: (n) => plural(n, 'year'),
-  monthly: (n) => plural(n, 'month'),
-  quarterly: (n) => `${plural(n, 'quarter')} (${n * 3} months)`,
-};
-
-function updateSubscribeTotal() {
-  const modal = document.getElementById('subscribeModal');
-  if (!modal) return;
-  const checked = modal.querySelector('input[name="subscribeTier"]:checked');
-  const tier = checked ? checked.value : '';
-  const qty = document.getElementById('subscribeQty');
-  const total = document.getElementById('subscribeTotal');
-  const subtotal = document.getElementById('subscribeSubtotal');
-  const summary = document.getElementById('subscribeSummary');
-  const noteTier = document.getElementById('subscribeNoteTier');
-  const money = (n) => `$${n.toLocaleString('en-US')}`;
-
-  modal.querySelectorAll('[data-tier-row]').forEach((row) => {
-    row.classList.toggle('is-selected', row.dataset.tierRow === tier);
-  });
-
-  if (!tier) {
-    qty.disabled = true;
-    subtotal.textContent = '—';
-    total.textContent = '—';
-    summary.textContent = 'Choose a tier above';
-    noteTier.textContent = 'the tier you chose';
-    return;
-  }
-
-  // A new tier gets its own lengths (1–12 months, 1–4 quarters or 1–3 years), starting at 1.
-  const { name, price, max } = SUBSCRIBE_TIERS[tier];
-  if (qty.dataset.tier !== tier) {
-    qty.innerHTML = '';
-    // "(12 mo)" in the menu itself so "4 quarters" fits on narrow phones; the summary spells it out.
-    for (let n = 1; n <= max; n += 1) {
-      qty.add(new Option(PERIOD_LABEL[tier](n).replace(' months)', ' mo)'), String(n)));
-    }
-    qty.dataset.tier = tier;
-    qty.value = '1';
-  }
-  qty.disabled = false;
-  const periods = Number(qty.value) || 1;
-  const choice = `${name}, ${PERIOD_LABEL[tier](periods)}`;
-  subtotal.textContent = money(price * periods);
-  total.textContent = money(price * periods + ONBOARDING_FEE);
-  summary.textContent = choice;
-  noteTier.textContent = `“${choice}”`;
-}
-
-// `tier` (annual, monthly or quarterly, from a tier card) selects that tier. Opened without one,
-// the popup keeps whatever was chosen last time.
-function openSubscribeModal(tier) {
-  const radio = tier && document.querySelector(`#subscribeModal input[name="subscribeTier"][value="${tier}"]`);
-  if (radio) radio.checked = true;
-  updateSubscribeTotal();
-  openModal('subscribeModal');
-}
-
 function closeModal(modalId) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
@@ -161,18 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.classList.add('hidden');
     modal.setAttribute('aria-hidden', 'true');
   });
-
-  // Every "#subscribe" link (logos, header button, footer link, tier cards) opens the mail-in
-  // instructions; a tier card's data-tier selects its tier. Popups never open by themselves on load.
-  document.addEventListener('click', (e) => {
-    const link = e.target instanceof Element && e.target.closest('a[href="#subscribe"]');
-    if (!link) return;
-    e.preventDefault();
-    openSubscribeModal(link.dataset.tier);
-  });
-  const subscribeModal = document.getElementById('subscribeModal');
-  if (subscribeModal) subscribeModal.addEventListener('change', updateSubscribeTotal);
-  updateSubscribeTotal();
 
   // Phone accordions (under 768px): tapping an .acc-toggle opens or closes its .acc-item. On tablets
   // and desktops everything is always shown, so the toggles are taken out of the keyboard order and

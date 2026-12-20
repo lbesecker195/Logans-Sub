@@ -30,6 +30,17 @@ app.set('views', path.join(__dirname, 'views'));
 const signupEmail = 'me@LoganBesecker.com';
 const signupKeyword = 'SUB';
 
+// Direct-to-checkout links: each puts one plan in the cart and opens checkout. The number is the
+// plan's variant ID in the shop. Prices there include the one-time onboarding fee.
+const checkoutUrl = (variantId) => `https://shop.logans-sub.com/cart/${variantId}:1`;
+const checkout = {
+  annual: checkoutUrl('43579159773393'),
+  monthly: checkoutUrl('43579144962257'),
+  quarterly: checkoutUrl('43579157610705'),
+};
+// Where buy buttons that don't name a plan go: both logos, the header button and the footer link.
+checkout.any = checkout.monthly;
+
 // Shared by every view and partial.
 app.locals.site = {
   url: 'https://logans-sub.com',
@@ -42,6 +53,9 @@ app.locals.site = {
     email: signupEmail,
     mailto: `mailto:${signupEmail}?subject=${signupKeyword}`,
   },
+  checkout,
+  // SeriouslySimpleAnalytics account ID (acct_…). Its script is left off the page while this is empty.
+  ssaAccount: process.env.SSA_ACCOUNT || '',
 };
 
 // Content hash appended to asset URLs so a deploy never pairs new HTML with a cached old file.
@@ -164,8 +178,7 @@ app.post(
   },
 );
 
-// Sub a Friend referral: email + phone (JSON). Subscriptions are paid by mail (cash or check); the
-// subscribe popup on the page has the instructions, and nothing is sent to this server.
+// Sub a Friend referral: email + phone (JSON).
 app.post('/api/leads/referral', rateLimit, express.json({ limit: '10kb' }), async (req, res) => {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
 
