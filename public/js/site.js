@@ -127,11 +127,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.modal-backdrop.open').forEach((modal) => closeModal(modal.id));
   });
 
-  // Back from checkout, or checkout could not be opened (see /checkout/:plan in server.js).
+  // Back from checkout, or Stripe could not be opened (see /checkout/:plan and /manage in server.js).
   const checkoutMessage = {
     success: 'Thank you! Your subscription has started.',
     unavailable: 'Checkout is unavailable right now, and you have not been charged. Please try again soon.',
     busy: 'Too many checkouts opened. Please wait a few minutes and try again.',
+    'manage-unavailable':
+      'Managing your subscription is unavailable right now. Please try again soon, or email us from the link at the bottom of the page.',
   }[new URLSearchParams(location.search).get('checkout')];
   if (checkoutMessage) showToast(checkoutMessage);
 

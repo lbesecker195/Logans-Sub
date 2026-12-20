@@ -34,11 +34,14 @@ checkout and sends the buyer there. Cards are entered on Stripe's page and never
 The first payment is the plan's price plus the one-time $150 onboarding fee. Both are set in `PLANS`
 and `ONBOARDING_FEE` in `server.js`; keep the prices in `views/index.ejs` the same. Both logos, the
 header's "Sub, Buy Now" button and the footer's "Sub, Subscribe" link open `checkout.any`, currently
-monthly. Checkout only accepts US shipping addresses.
+monthly. Checkout accepts shipping addresses in every country Stripe supports.
+
+Members cancel at `/manage`, linked in the footer. It opens Stripe's customer portal, where they sign
+in with a link emailed to them. Cancelling stops the next renewal, and the paid period runs to its end.
 
 To connect a Stripe account, run this and paste a secret key when it asks. It saves the key on the
-server, restarts the site and checks that a checkout opens. Start with a test key (`sk_test_…`), then
-run it again with the live one.
+server, restarts the site, turns on the customer portal and checks that it and a checkout both open.
+Start with a test key (`sk_test_…`), then run it again with the live one.
 
 ```bash
 npm run stripe
@@ -47,9 +50,9 @@ npm run stripe
 ## Analytics
 
 Every click is sent to Google Analytics 4 and [SeriouslySimpleAnalytics](https://seriouslysimpleanalytics.com/)
-under the same name, such as `click_tier_annual`. Names come from each element's `data-track`. Set
-`ssaAccount` in `server.js` to turn SeriouslySimpleAnalytics on. What visitors type into the forms is
-sent to neither.
+under the same name, such as `click_tier_annual`. Names come from each element's `data-track`.
+SeriouslySimpleAnalytics only runs on the live site; set `SSA_ACCOUNT` to try it locally. What visitors
+type into the forms is sent to neither.
 
 ## Form submissions
 

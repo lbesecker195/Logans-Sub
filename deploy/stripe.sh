@@ -4,11 +4,12 @@
 #   npm run stripe
 #
 # It asks for a secret key without showing it, saves it on the server in /etc/logans-sub.env
-# (readable by root only), restarts the site and checks that a checkout opens. The key is never
-# printed, put on a command line or saved on this machine.
+# (readable by root only), restarts the site, turns on Stripe's customer portal and checks that a
+# checkout and the portal both open. The key is never printed, put on a command line or saved on
+# this machine.
 #
 # Start with a test key (sk_test_...), then run it again with a live key (sk_live_...).
-# A restricted key (rk_...) works if it can write Checkout Sessions.
+# A restricted key (rk_...) works if it can write Checkout Sessions and the Customer portal.
 set -euo pipefail
 
 HOST="${DEPLOY_HOST:-actuallyHostThemAll}"
@@ -33,12 +34,16 @@ printf 'STRIPE_SECRET_KEY=%s\n' "$key" | ssh "$HOST" 'set -e
     curl -fsS http://127.0.0.1:4080/health >/dev/null 2>&1 && break
     sleep 1
   done
-  to=$(curl -sS -o /dev/null -w "%{redirect_url}" http://127.0.0.1:4080/checkout/monthly)
-  case "$to" in
-    https://checkout.stripe.com/*) ;;
-    *) echo "The key was saved, but checkout did not open:" >&2
-       journalctl -u logans-sub -n 5 --no-pager -o cat >&2
-       exit 1 ;;
-  esac'
+  opens() {
+    to=$(curl -sS -o /dev/null -w "%{redirect_url}" "http://127.0.0.1:4080$1")
+    case "$to" in
+      "$2"*) ;;
+      *) echo "The key was saved, but $1 did not open:" >&2
+         journalctl -u logans-sub -n 5 --no-pager -o cat >&2
+         exit 1 ;;
+    esac
+  }
+  opens /checkout/monthly https://checkout.stripe.com/
+  opens /manage https://billing.stripe.com/'
 
-echo "Checkout works, using your Stripe $mode key."
+echo "Checkout and the customer portal both work, using your Stripe $mode key."

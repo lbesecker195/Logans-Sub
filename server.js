@@ -60,8 +60,9 @@ app.locals.site = {
     mailto: `mailto:${signupEmail}?subject=${signupKeyword}`,
   },
   checkout,
-  // SeriouslySimpleAnalytics account ID (acct_…). Its script is left off the page while this is empty.
-  ssaAccount: process.env.SSA_ACCOUNT || '',
+  // SeriouslySimpleAnalytics account, shared by our sites; it tells them apart by itself. Live site
+  // only, so local testing stays out of the reports. The script is left off the page when empty.
+  ssaAccount: process.env.SSA_ACCOUNT ?? (process.env.NODE_ENV === 'production' ? 'acct_ssl8gfuynd' : ''),
 };
 
 // Content hash appended to asset URLs so a deploy never pairs new HTML with a cached old file.
@@ -87,6 +88,17 @@ app.get('/', (req, res) => {
 
 const STRIPE_API = process.env.STRIPE_API || 'https://api.stripe.com/v1';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
+// Delivery is worldwide, and Stripe wants each country named: these are all the ones it supports.
+const SHIPPING_COUNTRIES = `
+  AC AD AE AF AG AI AL AM AO AQ AR AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS
+  BT BV BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CV CW CY CZ DE DJ DK DM DO DZ EC EE EG EH ER
+  ES ET FI FJ FK FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HN HR HT HU ID
+  IE IL IM IN IO IQ IS IT JE JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV
+  LY MA MC MD ME MF MG MK ML MM MN MO MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NU
+  NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL
+  SM SN SO SR SS ST SV SX SZ TA TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA
+  VC VE VG VN VU WF WS XK YE YT ZA ZM ZW
+`.trim().split(/\s+/);
 const usd = (n) => `$${n.toLocaleString('en-US')}`;
 
 // A subscription at the plan's price. The onboarding fee has no `recurring` part, so Stripe puts it
@@ -106,10 +118,13 @@ function checkoutFields(id) {
     'line_items[1][price_data][currency]': 'usd',
     'line_items[1][price_data][unit_amount]': ONBOARDING_FEE * 100,
     'line_items[1][price_data][product_data][name]': 'Mandatory Initiation (one-time onboarding fee)',
-    'shipping_address_collection[allowed_countries][0]': 'US',
+    ...Object.fromEntries(
+      SHIPPING_COUNTRIES.map((code, i) => [`shipping_address_collection[allowed_countries][${i}]`, code]),
+    ),
     'custom_text[submit][message]':
       `You pay ${usd(plan.price + ONBOARDING_FEE)} today, including the one-time ${usd(ONBOARDING_FEE)} ` +
-      `onboarding fee. Your plan then renews at ${usd(plan.price)} every ${plan.every} until you cancel.`,
+      `onboarding fee. Your plan then renews at ${usd(plan.price)} every ${plan.every} until you cancel. ` +
+      'Cancel anytime at logans-sub.com/manage.',
     // Tells these payments apart from other sites' in the same Stripe account.
     'metadata[app]': 'logans-sub',
     'metadata[plan]': id,
@@ -120,19 +135,18 @@ function checkoutFields(id) {
   };
 }
 
-async function createCheckout(id) {
+// Sends `fields` as a POST, or makes a GET without them.
+async function stripe(path, fields, headers = {}) {
   if (!STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set (see deploy/stripe.sh)');
-  const res = await fetch(`${STRIPE_API}/checkout/sessions`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
-    body: new URLSearchParams(checkoutFields(id)),
+  const res = await fetch(`${STRIPE_API}${path}`, {
+    method: fields ? 'POST' : 'GET',
+    headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}`, ...headers },
+    body: fields && new URLSearchParams(fields),
     signal: AbortSignal.timeout(10_000),
   });
-  const session = await res.json();
-  if (!res.ok || !session.url) {
-    throw new Error(`Stripe ${res.status}: ${session.error?.message || 'no checkout URL'}`);
-  }
-  return session.url;
+  const body = await res.json();
+  if (!res.ok) throw new Error(`Stripe ${res.status}: ${body.error?.message || 'no message'}`);
+  return body;
 }
 
 // Every buy button links here. Each visit opens a new Stripe checkout and sends the buyer to it.
@@ -143,10 +157,55 @@ app.get('/checkout/:plan', async (req, res, next) => {
   if (req.method === 'HEAD') return res.end();
   if (overLimit(`checkout ${req.ip}`)) return res.redirect(303, '/?checkout=busy');
   try {
-    res.redirect(303, await createCheckout(id));
+    const session = await stripe('/checkout/sessions', checkoutFields(id));
+    res.redirect(303, session.url);
   } catch (err) {
     console.error(`checkout ${id} failed: ${err.message}`);
     res.redirect(303, '/?checkout=unavailable');
+  }
+});
+
+// Stripe's customer portal, where members cancel, change their card or address, and see receipts.
+// They sign in there with a link Stripe emails them. Cancelling stops the next renewal; the period
+// already paid for runs to its end.
+const PORTAL_FIELDS = {
+  'login_page[enabled]': true,
+  'features[subscription_cancel][enabled]': true,
+  'features[subscription_cancel][mode]': 'at_period_end',
+  'features[payment_method_update][enabled]': true,
+  'features[invoice_history][enabled]': true,
+  'features[customer_update][enabled]': true,
+  'features[customer_update][allowed_updates][0]': 'address',
+  'features[customer_update][allowed_updates][1]': 'shipping',
+  default_return_url: `${app.locals.site.url}/`,
+  'metadata[app]': 'logans-sub',
+};
+
+// The portal's sign-in page. The first call turns the portal on in the Stripe account; later ones,
+// including after a restart, reuse it.
+let portalUrl = '';
+async function getPortalUrl() {
+  if (portalUrl) return portalUrl;
+  const { data } = await stripe('/billing_portal/configurations?active=true&limit=100');
+  let portal = data.find((c) => c.metadata?.app === 'logans-sub' && c.login_page?.url);
+  if (!portal) {
+    // The key makes two visitors arriving at once share one portal.
+    const key = crypto.createHash('sha256').update(JSON.stringify(PORTAL_FIELDS)).digest('hex');
+    portal = await stripe('/billing_portal/configurations', PORTAL_FIELDS, { 'Idempotency-Key': key });
+  }
+  if (!portal.login_page?.url) throw new Error('Stripe gave no portal sign-in page');
+  portalUrl = portal.login_page.url;
+  return portalUrl;
+}
+
+app.get('/manage', async (req, res) => {
+  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+  if (req.method === 'HEAD') return res.end();
+  try {
+    res.redirect(303, await getPortalUrl());
+  } catch (err) {
+    console.error(`customer portal failed: ${err.message}`);
+    res.redirect(303, '/?checkout=manage-unavailable');
   }
 });
 
