@@ -34,7 +34,7 @@ checkout and sends the buyer there. Cards are entered on Stripe's page and never
 The first payment is the plan's price plus the one-time $150 onboarding fee. Both are set in `PLANS`
 and `ONBOARDING_FEE` in `server.js`; keep the prices in `views/index.ejs` the same. The hero photo,
 both logos, the header's "Sub, Buy Now" button and the footer's "Sub, Subscribe" link open
-`checkout.any`, currently the annual plan. Checkout accepts shipping addresses in every country Stripe supports.
+`checkout.any`, currently the monthly plan. Checkout accepts shipping addresses in every country Stripe supports.
 
 Members cancel at `/manage`, linked in the footer. It opens Stripe's customer portal, where they sign
 in with a link emailed to them. Cancelling stops the next renewal, and the paid period runs to its end.
