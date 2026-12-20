@@ -46,7 +46,7 @@ const checkout = {
 };
 // Where buy buttons that don't name a plan go: the hero photo, both logos, the header button and the
 // footer link.
-checkout.any = checkout.monthly;
+checkout.any = checkout.annual;
 
 // Shared by every view and partial.
 app.locals.site = {
