@@ -36,6 +36,28 @@ window.selectMilestone = function(tabKey) {
   });
 };
 
+// Opens a milestone (its tab, or its accordion on phones) and scrolls to the top of it
+window.showMilestone = function(tabKey) {
+  const tab = document.getElementById(`tab-btn-${tabKey}`);
+  const panel = document.getElementById(`panel-${tabKey}`);
+  if (!tab || !panel) return;
+
+  window.selectMilestone(tabKey);
+  panel.classList.add('is-open');
+  const toggle = panel.querySelector('.acc-toggle');
+  if (toggle.hasAttribute('aria-expanded')) toggle.setAttribute('aria-expanded', 'true');
+
+  // The tab bar is hidden on phones, where the accordion header takes its place
+  const hasTabs = tab.offsetParent !== null;
+  (hasTabs ? tab : toggle).focus({ preventScroll: true });
+  (hasTabs ? tab.parentElement : toggle).scrollIntoView({ block: 'start' });
+};
+
+// A milestone's own address, such as /#milestone-1yr, opens it too
+window.addEventListener('load', () => {
+  if (location.hash.startsWith('#milestone-')) window.showMilestone(location.hash.replace('#milestone-', ''));
+});
+
 // Modal Open & Close Helpers
 function openModal(modalId) {
   const modal = document.getElementById(modalId);
